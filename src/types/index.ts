@@ -1,11 +1,18 @@
 export type ColumnType = "todo" | "inprogress" | "complete";
 
+export type Priority = "low" | "medium" | "high";
+
 export interface Task {
   id: string;
+  taskId: string;
   title: string;
   description?: string;
   column: ColumnType;
   createdAt: number;
+  category?: string;
+  assignee?: string;
+  targetDate?: string;
+  priority?: Priority;
 }
 
 export interface TodoItem {

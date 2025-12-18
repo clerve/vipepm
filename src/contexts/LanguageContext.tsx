@@ -25,6 +25,17 @@ interface Translations {
   cancel: string;
   initializingSystems: string;
 
+  // Task Details
+  taskId: string;
+  category: string;
+  assignee: string;
+  targetDate: string;
+  priority: string;
+  priorityLow: string;
+  priorityMedium: string;
+  priorityHigh: string;
+  none: string;
+
   // Sidebar
   quickTasks: string;
   missionNotes: string;
@@ -59,6 +70,17 @@ const translations: Record<Language, Translations> = {
     cancel: "Cancel",
     initializingSystems: "Initializing Systems...",
 
+    // Task Details
+    taskId: "Task ID",
+    category: "Category",
+    assignee: "Assignee",
+    targetDate: "Target Date",
+    priority: "Priority",
+    priorityLow: "Low",
+    priorityMedium: "Medium",
+    priorityHigh: "High",
+    none: "None",
+
     // Sidebar
     quickTasks: "Quick Tasks",
     missionNotes: "Mission Notes",
@@ -90,6 +112,17 @@ const translations: Record<Language, Translations> = {
     save: "حفظ",
     cancel: "إلغاء",
     initializingSystems: "جاري تهيئة الأنظمة...",
+
+    // Task Details
+    taskId: "رقم المهمة",
+    category: "الفئة",
+    assignee: "المسؤول",
+    targetDate: "تاريخ الاستحقاق",
+    priority: "الأولوية",
+    priorityLow: "منخفضة",
+    priorityMedium: "متوسطة",
+    priorityHigh: "عالية",
+    none: "لا شيء",
 
     // Sidebar
     quickTasks: "المهام السريعة",

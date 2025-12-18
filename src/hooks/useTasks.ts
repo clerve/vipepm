@@ -1,16 +1,24 @@
 "use client";
 
 import { useCallback } from "react";
-import { Task, ColumnType } from "@/types";
+import { Task, ColumnType, Priority } from "@/types";
 import { useLocalStorage } from "./useLocalStorage";
 
 export function useTasks() {
   const [tasks, setTasks, isLoaded] = useLocalStorage<Task[]>("vibepm-tasks", []);
+  const [taskCounter, setTaskCounter] = useLocalStorage<number>("vibepm-task-counter", 0);
+
+  const generateTaskId = useCallback(() => {
+    const newCount = taskCounter + 1;
+    setTaskCounter(newCount);
+    return `TASK-${String(newCount).padStart(3, "0")}`;
+  }, [taskCounter, setTaskCounter]);
 
   const addTask = useCallback(
     (title: string, column: ColumnType, description?: string) => {
       const newTask: Task = {
         id: crypto.randomUUID(),
+        taskId: generateTaskId(),
         title,
         description,
         column,
@@ -18,7 +26,7 @@ export function useTasks() {
       };
       setTasks((prev) => [...prev, newTask]);
     },
-    [setTasks]
+    [setTasks, generateTaskId]
   );
 
   const updateTask = useCallback(

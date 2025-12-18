@@ -1,0 +1,423 @@
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700&family=Exo+2:wght@300;400;500;600&display=swap');
+@import "tailwindcss";
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   VIBEPM - COSMIC COMMAND CENTER THEME
+   A mission control interface from the edge of the galaxy
+   Supports both Dark (Cosmic) and Light (Stellar) modes
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   CSS Variables - Dark Mode (Cosmic)
+   ───────────────────────────────────────────────────────────────────────────── */
+:root,
+[data-theme="dark"] {
+  /* Deep Space Backgrounds */
+  --void-black: #05050a;
+  --space-dark: #0a0a14;
+  --nebula-dark: #0d0d1a;
+  --panel-dark: #111122;
+  --panel-hover: #161633;
+
+  /* Neon Accents */
+  --neon-cyan: #00f5ff;
+  --neon-cyan-dim: #00a8b5;
+  --neon-magenta: #ff00aa;
+  --neon-magenta-dim: #aa0077;
+  --neon-purple: #9d4edd;
+  --neon-blue: #4361ee;
+
+  /* Status Colors */
+  --status-todo: #ff6b35;
+  --status-progress: #00f5ff;
+  --status-complete: #00ff88;
+
+  /* Text Colors */
+  --text-primary: #e8e8ff;
+  --text-secondary: #8888aa;
+  --text-muted: #555577;
+
+  /* Glow Effects */
+  --glow-cyan: 0 0 20px rgba(0, 245, 255, 0.4), 0 0 40px rgba(0, 245, 255, 0.2);
+  --glow-magenta: 0 0 20px rgba(255, 0, 170, 0.4), 0 0 40px rgba(255, 0, 170, 0.2);
+  --glow-subtle: 0 0 10px rgba(0, 245, 255, 0.15);
+
+  /* Borders */
+  --border-dim: rgba(0, 245, 255, 0.1);
+  --border-glow: rgba(0, 245, 255, 0.3);
+  --border-active: rgba(0, 245, 255, 0.6);
+
+  /* Background Effects */
+  --bg-nebula-1: rgba(157, 78, 221, 0.08);
+  --bg-nebula-2: rgba(0, 245, 255, 0.05);
+  --bg-nebula-3: rgba(255, 0, 170, 0.04);
+  --star-opacity: 0.6;
+  --grid-opacity: 0.02;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   CSS Variables - Light Mode (Stellar)
+   ───────────────────────────────────────────────────────────────────────────── */
+[data-theme="light"] {
+  /* Light Backgrounds */
+  --void-black: #f8f9fc;
+  --space-dark: #f0f2f8;
+  --nebula-dark: #e8ebf4;
+  --panel-dark: #ffffff;
+  --panel-hover: #f5f7fc;
+
+  /* Adjusted Accents for Light Mode */
+  --neon-cyan: #0099aa;
+  --neon-cyan-dim: #007788;
+  --neon-magenta: #cc0088;
+  --neon-magenta-dim: #990066;
+  --neon-purple: #7c3aed;
+  --neon-blue: #3b52cc;
+
+  /* Status Colors (slightly darker for light bg) */
+  --status-todo: #e85a2a;
+  --status-progress: #0099aa;
+  --status-complete: #00aa66;
+
+  /* Text Colors */
+  --text-primary: #1a1a2e;
+  --text-secondary: #4a4a6a;
+  --text-muted: #8888aa;
+
+  /* Subtle Effects for Light Mode */
+  --glow-cyan: 0 2px 8px rgba(0, 153, 170, 0.15), 0 4px 16px rgba(0, 153, 170, 0.1);
+  --glow-magenta: 0 2px 8px rgba(204, 0, 136, 0.15), 0 4px 16px rgba(204, 0, 136, 0.1);
+  --glow-subtle: 0 2px 6px rgba(0, 153, 170, 0.08);
+
+  /* Borders */
+  --border-dim: rgba(0, 153, 170, 0.15);
+  --border-glow: rgba(0, 153, 170, 0.3);
+  --border-active: rgba(0, 153, 170, 0.5);
+
+  /* Background Effects (muted for light mode) */
+  --bg-nebula-1: rgba(124, 58, 237, 0.03);
+  --bg-nebula-2: rgba(0, 153, 170, 0.02);
+  --bg-nebula-3: rgba(204, 0, 136, 0.02);
+  --star-opacity: 0;
+  --grid-opacity: 0.03;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   Base Styles
+   ───────────────────────────────────────────────────────────────────────────── */
+* {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--void-black);
+  transition: background-color 0.3s ease;
+}
+
+body {
+  font-family: 'Exo 2', sans-serif;
+  background: var(--void-black);
+  color: var(--text-primary);
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+  position: relative;
+  overflow-x: hidden;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* Cosmic Background with Nebula Effect */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 80% 50% at 20% 40%, var(--bg-nebula-1) 0%, transparent 50%),
+    radial-gradient(ellipse 60% 40% at 80% 20%, var(--bg-nebula-2) 0%, transparent 50%),
+    radial-gradient(ellipse 50% 60% at 70% 80%, var(--bg-nebula-3) 0%, transparent 50%),
+    radial-gradient(ellipse 100% 100% at 50% 50%, var(--space-dark) 0%, var(--void-black) 100%);
+  pointer-events: none;
+  z-index: -2;
+  transition: opacity 0.3s ease;
+}
+
+/* Subtle Star Field (hidden in light mode) */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    radial-gradient(1px 1px at 20px 30px, rgba(255,255,255,0.3), transparent),
+    radial-gradient(1px 1px at 40px 70px, rgba(255,255,255,0.2), transparent),
+    radial-gradient(1px 1px at 50px 160px, rgba(255,255,255,0.3), transparent),
+    radial-gradient(1px 1px at 90px 40px, rgba(255,255,255,0.2), transparent),
+    radial-gradient(1px 1px at 130px 80px, rgba(255,255,255,0.25), transparent),
+    radial-gradient(1px 1px at 160px 120px, rgba(255,255,255,0.15), transparent),
+    radial-gradient(1.5px 1.5px at 200px 50px, rgba(0, 245, 255, 0.4), transparent),
+    radial-gradient(1px 1px at 250px 140px, rgba(255,255,255,0.2), transparent),
+    radial-gradient(1px 1px at 300px 30px, rgba(255,255,255,0.3), transparent),
+    radial-gradient(1.5px 1.5px at 350px 90px, rgba(255, 0, 170, 0.3), transparent),
+    radial-gradient(1px 1px at 400px 160px, rgba(255,255,255,0.2), transparent),
+    radial-gradient(1px 1px at 450px 60px, rgba(255,255,255,0.25), transparent),
+    radial-gradient(1px 1px at 500px 130px, rgba(255,255,255,0.15), transparent);
+  background-size: 550px 200px;
+  animation: twinkle 8s ease-in-out infinite alternate;
+  pointer-events: none;
+  z-index: -1;
+  opacity: var(--star-opacity);
+  transition: opacity 0.5s ease;
+}
+
+@keyframes twinkle {
+  0% { opacity: calc(var(--star-opacity) * 0.67); }
+  100% { opacity: var(--star-opacity); }
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   Typography
+   ───────────────────────────────────────────────────────────────────────────── */
+h1, h2, h3, .heading {
+  font-family: 'Orbitron', sans-serif;
+  letter-spacing: 0.05em;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   Custom Scrollbar - Neon Style
+   ───────────────────────────────────────────────────────────────────────────── */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--panel-dark);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, var(--neon-cyan-dim), var(--neon-purple));
+  border-radius: 3px;
+  box-shadow: var(--glow-subtle);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, var(--neon-cyan), var(--neon-magenta));
+  box-shadow: var(--glow-cyan);
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   Form Elements
+   ───────────────────────────────────────────────────────────────────────────── */
+textarea {
+  resize: none;
+}
+
+input, textarea {
+  font-family: 'Exo 2', sans-serif;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.3s ease;
+}
+
+input:focus,
+textarea:focus {
+  outline: none;
+  border-color: var(--neon-cyan) !important;
+  box-shadow: 0 0 0 1px var(--neon-cyan), var(--glow-subtle);
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   Utility Animations
+   ───────────────────────────────────────────────────────────────────────────── */
+@keyframes pulse-glow {
+  0%, 100% {
+    box-shadow: 0 0 5px var(--neon-cyan), 0 0 10px rgba(0, 245, 255, 0.3);
+  }
+  50% {
+    box-shadow: 0 0 15px var(--neon-cyan), 0 0 25px rgba(0, 245, 255, 0.4);
+  }
+}
+
+@keyframes shimmer {
+  0% { background-position: -200% center; }
+  100% { background-position: 200% center; }
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+
+@keyframes slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   Component Utilities
+   ───────────────────────────────────────────────────────────────────────────── */
+.cosmic-panel {
+  background: linear-gradient(135deg, var(--panel-dark) 0%, var(--nebula-dark) 100%);
+  border: 1px solid var(--border-dim);
+  border-radius: 12px;
+  backdrop-filter: blur(10px);
+  transition: all 0.3s ease;
+}
+
+.cosmic-panel:hover {
+  border-color: var(--border-glow);
+  box-shadow: var(--glow-subtle);
+}
+
+.neon-border {
+  position: relative;
+}
+
+.neon-border::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(135deg, var(--neon-cyan), var(--neon-purple), var(--neon-magenta));
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0.5;
+  transition: opacity 0.3s ease;
+}
+
+.neon-border:hover::before {
+  opacity: 1;
+}
+
+.glow-text {
+  text-shadow: 0 0 10px var(--neon-cyan), 0 0 20px rgba(0, 245, 255, 0.3);
+}
+
+/* Light mode: reduce glow text effect */
+[data-theme="light"] .glow-text {
+  text-shadow: none;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   Selection Styling
+   ───────────────────────────────────────────────────────────────────────────── */
+::selection {
+  background: rgba(0, 245, 255, 0.3);
+  color: var(--text-primary);
+}
+
+[data-theme="light"] ::selection {
+  background: rgba(0, 153, 170, 0.2);
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   Scan Line Effect (optional ambient detail)
+   ───────────────────────────────────────────────────────────────────────────── */
+.scan-lines::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(0, 0, 0, 0.03) 2px,
+    rgba(0, 0, 0, 0.03) 4px
+  );
+  pointer-events: none;
+  z-index: 100;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   Light Mode Specific Adjustments
+   ───────────────────────────────────────────────────────────────────────────── */
+[data-theme="light"] {
+  /* Add subtle shadow to panels instead of glow */
+  --panel-shadow: 0 1px 3px rgba(0, 0, 0, 0.05), 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+[data-theme="light"] .cosmic-panel:hover {
+  box-shadow: var(--panel-shadow);
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   Mobile Responsive Utilities
+   ───────────────────────────────────────────────────────────────────────────── */
+
+/* Mobile overlay backdrop */
+.mobile-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(5, 5, 10, 0.8);
+  backdrop-filter: blur(4px);
+  z-index: 40;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.3s ease, visibility 0.3s ease;
+}
+
+.mobile-overlay.active {
+  opacity: 1;
+  visibility: visible;
+}
+
+[data-theme="light"] .mobile-overlay {
+  background: rgba(248, 249, 252, 0.8);
+}
+
+/* Mobile drawer transition */
+.mobile-drawer {
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Safe area padding for notched devices */
+@supports (padding: env(safe-area-inset-bottom)) {
+  .safe-area-bottom {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .safe-area-top {
+    padding-top: env(safe-area-inset-top);
+  }
+}
+
+/* Hide scrollbar on mobile for horizontal scroll */
+@media (max-width: 768px) {
+  .hide-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .hide-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Smaller touch targets */
+  button, input, textarea {
+    min-height: 44px;
+  }
+
+  /* Reduce animations on mobile for performance */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}

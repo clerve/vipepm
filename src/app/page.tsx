@@ -12,12 +12,17 @@ export default function Home() {
   const closeSidebar = () => setIsSidebarOpen(false);
 
   return (
-    <div className="h-screen flex flex-col overflow-hidden">
-      <Header onMenuClick={toggleSidebar} showMenuButton />
-      <main className="flex-1 flex overflow-hidden relative">
-        <KanbanBoard />
-        <Sidebar isOpen={isSidebarOpen} onClose={closeSidebar} />
-      </main>
+    <div className="h-screen flex overflow-hidden bg-[var(--bg-primary)]">
+      {/* Left Sidebar */}
+      <Sidebar isOpen={isSidebarOpen} onClose={closeSidebar} />
+
+      {/* Main Content */}
+      <div className="flex-1 flex flex-col overflow-hidden">
+        <Header onMenuClick={toggleSidebar} showMenuButton />
+        <main className="flex-1 overflow-hidden">
+          <KanbanBoard />
+        </main>
+      </div>
     </div>
   );
 }

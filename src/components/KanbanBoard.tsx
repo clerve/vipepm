@@ -31,7 +31,14 @@ export function KanbanBoard() {
   } = useTasks();
 
   const [activeTask, setActiveTask] = useState<Task | null>(null);
+  const [activeTab, setActiveTab] = useState("all");
   const { t } = useLanguage();
+
+  const tabs = [
+    { id: "all", label: t.todo },
+    { id: "my", label: t.inProgress },
+    { id: "admin", label: t.complete },
+  ];
 
   const sensors = useSensors(
     useSensor(PointerSensor, {
@@ -58,7 +65,6 @@ export function KanbanBoard() {
     const activeTask = tasks.find((t) => t.id === activeId);
     if (!activeTask) return;
 
-    // Check if over is a column
     const isOverColumn = COLUMNS.some((col) => col.id === overId);
     if (isOverColumn) {
       const newColumn = overId as ColumnType;
@@ -68,7 +74,6 @@ export function KanbanBoard() {
       return;
     }
 
-    // Over is a task
     const overTask = tasks.find((t) => t.id === overId);
     if (overTask && activeTask.column !== overTask.column) {
       moveTask(activeId, overTask.column);
@@ -87,7 +92,6 @@ export function KanbanBoard() {
     const activeTask = tasks.find((t) => t.id === activeId);
     if (!activeTask) return;
 
-    // Check if dropped on a column
     const isOverColumn = COLUMNS.some((col) => col.id === overId);
     if (isOverColumn) {
       const newColumn = overId as ColumnType;
@@ -100,22 +104,9 @@ export function KanbanBoard() {
   if (!isLoaded) {
     return (
       <div className="flex-1 flex items-center justify-center">
-        <div className="flex flex-col items-center gap-4">
-          {/* Loading spinner with glow */}
-          <div className="relative">
-            <Loader2
-              size={40}
-              className="text-[var(--neon-cyan)] animate-spin"
-              style={{ filter: 'drop-shadow(0 0 10px var(--neon-cyan))' }}
-            />
-            <div className="absolute inset-0 animate-ping opacity-30">
-              <Loader2 size={40} className="text-[var(--neon-cyan)]" />
-            </div>
-          </div>
-          <p
-            className="text-sm text-[var(--text-muted)] uppercase tracking-widest"
-            style={{ fontFamily: 'Orbitron, sans-serif' }}
-          >
+        <div className="flex flex-col items-center gap-3">
+          <Loader2 size={32} className="text-[var(--primary)] animate-spin" />
+          <p className="text-sm text-[var(--text-muted)]">
             {t.initializingSystems}
           </p>
         </div>
@@ -124,56 +115,62 @@ export function KanbanBoard() {
   }
 
   return (
-    <DndContext
-      sensors={sensors}
-      collisionDetection={closestCorners}
-      onDragStart={handleDragStart}
-      onDragOver={handleDragOver}
-      onDragEnd={handleDragEnd}
-    >
-      <div className="flex-1 flex gap-3 md:gap-5 p-3 md:p-6 overflow-x-auto hide-scrollbar snap-x snap-mandatory md:snap-none">
-        {/* Decorative grid background */}
-        <div
-          className="fixed inset-0 pointer-events-none opacity-[0.02] hidden md:block"
-          style={{
-            backgroundImage: `
-              linear-gradient(var(--neon-cyan) 1px, transparent 1px),
-              linear-gradient(90deg, var(--neon-cyan) 1px, transparent 1px)
-            `,
-            backgroundSize: '50px 50px',
-          }}
-        />
-
-        {COLUMNS.map((column) => (
-          <Column
-            key={column.id}
-            id={column.id}
-            title={column.title}
-            tasks={getTasksByColumn(column.id)}
-            onAddTask={addTask}
-            onUpdateTask={updateTask}
-            onDeleteTask={deleteTask}
-          />
-        ))}
+    <div className="flex-1 flex flex-col overflow-hidden">
+      {/* Tabs */}
+      <div className="px-4 md:px-6 pt-4 bg-[var(--bg-secondary)] border-b border-[var(--border-light)]">
+        <div className="flex gap-1">
+          {tabs.map((tab) => (
+            <button
+              key={tab.id}
+              onClick={() => setActiveTab(tab.id)}
+              className={`
+                px-4 py-2.5 text-sm font-medium rounded-t-lg transition-colors
+                ${activeTab === tab.id
+                  ? 'text-[var(--primary)] border-b-2 border-[var(--primary)] bg-[var(--bg-primary)]'
+                  : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+                }
+              `}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
       </div>
 
-      {/* Drag Overlay */}
-      <DragOverlay>
-        {activeTask && (
-          <div
-            className="rotate-3 scale-105"
-            style={{
-              filter: 'drop-shadow(0 0 20px rgba(0, 245, 255, 0.4))',
-            }}
-          >
-            <TaskCard
-              task={activeTask}
-              onUpdate={() => {}}
-              onDelete={() => {}}
+      {/* Board Content */}
+      <DndContext
+        sensors={sensors}
+        collisionDetection={closestCorners}
+        onDragStart={handleDragStart}
+        onDragOver={handleDragOver}
+        onDragEnd={handleDragEnd}
+      >
+        <div className="flex-1 flex gap-4 p-4 md:p-6 overflow-x-auto">
+          {COLUMNS.map((column) => (
+            <Column
+              key={column.id}
+              id={column.id}
+              title={column.title}
+              tasks={getTasksByColumn(column.id)}
+              onAddTask={addTask}
+              onUpdateTask={updateTask}
+              onDeleteTask={deleteTask}
             />
-          </div>
-        )}
-      </DragOverlay>
-    </DndContext>
+          ))}
+        </div>
+
+        <DragOverlay>
+          {activeTask && (
+            <div className="rotate-2 scale-105 opacity-90">
+              <TaskCard
+                task={activeTask}
+                onUpdate={() => {}}
+                onDelete={() => {}}
+              />
+            </div>
+          )}
+        </DragOverlay>
+      </DndContext>
+    </div>
   );
 }

@@ -20,21 +20,21 @@ interface ColumnProps {
   onDeleteTask: (id: string) => void;
 }
 
-const columnConfig: Record<ColumnType, { icon: typeof Circle; color: string; glowColor: string }> = {
+const columnConfig: Record<ColumnType, { icon: typeof Circle; color: string; bgColor: string }> = {
   todo: {
     icon: Circle,
     color: "var(--status-todo)",
-    glowColor: "rgba(255, 107, 53, 0.3)",
+    bgColor: "bg-orange-50 dark:bg-orange-900/20",
   },
   inprogress: {
     icon: Loader,
     color: "var(--status-progress)",
-    glowColor: "rgba(0, 245, 255, 0.3)",
+    bgColor: "bg-blue-50 dark:bg-blue-900/20",
   },
   complete: {
     icon: CheckCircle2,
     color: "var(--status-complete)",
-    glowColor: "rgba(0, 255, 136, 0.3)",
+    bgColor: "bg-green-50 dark:bg-green-900/20",
   },
 };
 
@@ -54,7 +54,6 @@ export function Column({
   const config = columnConfig[id];
   const Icon = config.icon;
 
-  // Get translated title
   const getTranslatedTitle = () => {
     switch (id) {
       case 'todo': return t.todo;
@@ -73,9 +72,7 @@ export function Column({
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === "Enter") {
-      handleAddTask();
-    }
+    if (e.key === "Enter") handleAddTask();
     if (e.key === "Escape") {
       setNewTaskTitle("");
       setIsAdding(false);
@@ -85,146 +82,78 @@ export function Column({
   return (
     <div
       className={`
-        flex-shrink-0 flex flex-col rounded-xl
-        w-[85vw] sm:w-[320px] md:flex-1 md:min-w-[280px] md:max-w-[380px]
-        snap-center md:snap-align-none
-        bg-gradient-to-b from-[var(--panel-dark)]/90 to-[var(--nebula-dark)]/80
-        border backdrop-blur-sm
-        transition-all duration-300 ease-out
-        ${isOver
-          ? "border-[var(--neon-cyan)]/60 shadow-[0_0_30px_rgba(0,245,255,0.15)]"
-          : "border-[var(--border-dim)]"
-        }
+        flex-shrink-0 w-80 flex flex-col rounded-xl
+        bg-[var(--bg-tertiary)]
+        transition-all duration-200
+        ${isOver ? "ring-2 ring-[var(--primary)] ring-opacity-50" : ""}
       `}
-      style={{
-        animation: 'slide-up 0.4s ease-out',
-        animationFillMode: 'backwards',
-        animationDelay: id === 'todo' ? '0ms' : id === 'inprogress' ? '100ms' : '200ms',
-      }}
     >
       {/* Column Header */}
-      <div className="relative px-3 md:px-4 py-3 md:py-4 border-b border-[var(--border-dim)]">
-        {/* Top accent line */}
-        <div
-          className="absolute top-0 left-3 right-3 md:left-4 md:right-4 h-[2px] rounded-full"
-          style={{
-            background: `linear-gradient(90deg, transparent, ${config.color}, transparent)`,
-            boxShadow: `0 0 10px ${config.glowColor}`,
-          }}
-        />
-
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            {/* Status icon with glow */}
-            <div
-              className="relative p-1.5 rounded-lg"
-              style={{
-                background: `${config.color}15`,
-                boxShadow: `0 0 12px ${config.glowColor}`,
-              }}
-            >
-              <Icon
-                size={16}
-                style={{ color: config.color }}
-                className={id === 'inprogress' ? 'animate-spin' : ''}
-              />
-            </div>
-
-            <h2
-              className="text-sm font-medium uppercase tracking-wider"
-              style={{
-                fontFamily: 'Orbitron, sans-serif',
-                color: 'var(--text-primary)',
-              }}
-            >
-              {getTranslatedTitle()}
-            </h2>
-
-            {/* Task count badge */}
-            <span
-              className="text-xs px-2 py-0.5 rounded-full border"
-              style={{
-                color: config.color,
-                borderColor: `${config.color}40`,
-                background: `${config.color}10`,
-              }}
-            >
-              {tasks.length}
-            </span>
-          </div>
-
-          {/* Add button */}
-          <button
-            onClick={() => setIsAdding(true)}
-            className="
-              p-1.5 rounded-lg
-              text-[var(--text-muted)] hover:text-[var(--neon-cyan)]
-              border border-transparent hover:border-[var(--border-glow)]
-              transition-all duration-200
-              hover:bg-[var(--neon-cyan)]/10
-              hover:shadow-[0_0_10px_rgba(0,245,255,0.2)]
-            "
+      <div className="px-4 py-3 flex items-center justify-between">
+        <div className="flex items-center gap-2">
+          <div
+            className="p-1.5 rounded-lg"
+            style={{ backgroundColor: `${config.color}15` }}
           >
-            <Plus size={16} />
-          </button>
+            <Icon
+              size={16}
+              style={{ color: config.color }}
+              className={id === 'inprogress' ? 'animate-spin' : ''}
+            />
+          </div>
+          <h3 className="text-sm font-semibold text-[var(--text-primary)]">
+            {getTranslatedTitle()}
+          </h3>
+          <span
+            className="text-xs px-2 py-0.5 rounded-full font-medium"
+            style={{
+              backgroundColor: `${config.color}15`,
+              color: config.color,
+            }}
+          >
+            {tasks.length}
+          </span>
         </div>
+
+        <button
+          onClick={() => setIsAdding(true)}
+          className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--primary)] hover:bg-[var(--bg-hover)] transition-colors"
+        >
+          <Plus size={18} />
+        </button>
       </div>
 
-      {/* Tasks Container */}
+      {/* Tasks List */}
       <div
         ref={setNodeRef}
-        className="flex-1 px-2 md:px-3 py-2 md:py-3 space-y-2 overflow-y-auto min-h-[150px] md:min-h-[200px]"
+        className="flex-1 px-3 pb-3 space-y-3 overflow-y-auto min-h-[200px]"
       >
         <SortableContext
           items={tasks.map((t) => t.id)}
           strategy={verticalListSortingStrategy}
         >
-          {tasks.map((task, index) => (
-            <div
+          {tasks.map((task) => (
+            <TaskCard
               key={task.id}
-              style={{
-                animation: 'slide-up 0.3s ease-out',
-                animationFillMode: 'backwards',
-                animationDelay: `${index * 50}ms`,
-              }}
-            >
-              <TaskCard
-                task={task}
-                onUpdate={onUpdateTask}
-                onDelete={onDeleteTask}
-              />
-            </div>
+              task={task}
+              onUpdate={onUpdateTask}
+              onDelete={onDeleteTask}
+            />
           ))}
         </SortableContext>
 
         {/* Add Task Form */}
         {isAdding && (
-          <div
-            className="
-              bg-[var(--panel-dark)] rounded-lg p-3
-              border border-[var(--neon-cyan)]/30
-              shadow-[0_0_20px_rgba(0,245,255,0.1)]
-            "
-            style={{ animation: 'slide-up 0.2s ease-out' }}
-          >
+          <div className="bg-[var(--bg-secondary)] rounded-xl p-3 border-2 border-dashed border-[var(--primary)]">
             <input
               type="text"
               value={newTaskTitle}
               onChange={(e) => setNewTaskTitle(e.target.value)}
               onKeyDown={handleKeyDown}
               onBlur={() => {
-                if (!newTaskTitle.trim()) {
-                  setIsAdding(false);
-                }
+                if (!newTaskTitle.trim()) setIsAdding(false);
               }}
-              className="
-                w-full bg-[var(--nebula-dark)] text-[var(--text-primary)] text-sm
-                px-3 py-2 rounded-lg
-                border border-[var(--border-dim)]
-                placeholder:text-[var(--text-muted)]
-                focus:border-[var(--neon-cyan)] focus:shadow-[0_0_10px_rgba(0,245,255,0.2)]
-                transition-all duration-200
-              "
+              className="w-full bg-[var(--bg-tertiary)] text-[var(--text-primary)] text-sm px-3 py-2 rounded-lg border border-[var(--border-light)]"
               placeholder={t.enterMissionObjective}
               autoFocus
             />
@@ -234,26 +163,14 @@ export function Column({
                   setNewTaskTitle("");
                   setIsAdding(false);
                 }}
-                className="
-                  text-xs text-[var(--text-muted)] hover:text-[var(--text-secondary)]
-                  px-3 py-1.5 rounded-lg
-                  border border-[var(--border-dim)] hover:border-[var(--text-muted)]
-                  transition-all duration-200
-                "
-                style={{ fontFamily: 'Orbitron, sans-serif' }}
+                className="text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)] px-3 py-1.5 rounded-lg border border-[var(--border-light)] hover:bg-[var(--bg-hover)] transition-colors"
               >
-                {t.abort}
+                {t.cancel}
               </button>
               <button
                 onClick={handleAddTask}
-                className="
-                  text-xs text-[var(--void-black)]
-                  px-3 py-1.5 rounded-lg
-                  bg-gradient-to-r from-[var(--neon-cyan)] to-[var(--neon-purple)]
-                  hover:shadow-[0_0_15px_rgba(0,245,255,0.4)]
-                  transition-all duration-200
-                "
-                style={{ fontFamily: 'Orbitron, sans-serif' }}
+                disabled={!newTaskTitle.trim()}
+                className="text-xs text-white px-3 py-1.5 rounded-lg bg-[var(--primary)] hover:bg-[var(--primary-hover)] disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
               >
                 {t.deploy}
               </button>
@@ -261,16 +178,16 @@ export function Column({
           </div>
         )}
 
-        {/* Empty state */}
+        {/* Empty State */}
         {tasks.length === 0 && !isAdding && (
           <div className="flex flex-col items-center justify-center py-8 text-center">
             <div
               className="w-12 h-12 rounded-full border-2 border-dashed flex items-center justify-center mb-3"
-              style={{ borderColor: `${config.color}30` }}
+              style={{ borderColor: `${config.color}40` }}
             >
-              <Icon size={20} style={{ color: `${config.color}50` }} />
+              <Icon size={20} style={{ color: `${config.color}60` }} />
             </div>
-            <p className="text-xs text-[var(--text-muted)]" style={{ fontFamily: 'Orbitron, sans-serif' }}>
+            <p className="text-xs text-[var(--text-muted)]">
               {t.noMissionsQueued}
             </p>
           </div>

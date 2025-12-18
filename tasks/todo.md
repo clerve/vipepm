@@ -1,81 +1,58 @@
-# Task Details Fields Implementation
+# VibePM Redesign - Policy Management Style
 
-## Overview
-Add additional task detail fields: Task ID (auto-generated), Category, Assignee, Target Date, and Priority.
+## Design Analysis (from screenshot)
+- Clean light theme with white/gray backgrounds
+- Left sidebar with icon + label navigation
+- Header with search bar, icons, user avatar
+- Tabbed navigation (All Policies, My Policies, Admin)
+- Filter panel with collapsible sections
+- Card grid with colored category badges
+- Blue accent color, soft shadows, rounded corners
+- Professional, minimal aesthetic
 
 ## Files to Modify
-1. `src/types/index.ts` - Add new fields to Task interface
-2. `src/contexts/LanguageContext.tsx` - Add translations for new field labels
-3. `src/hooks/useTasks.ts` - Update addTask to generate sequential Task ID
-4. `src/components/TaskCard.tsx` - Add fields to edit form and display
+1. `src/app/globals.css` - New light professional theme
+2. `src/components/Header.tsx` - Search bar, cleaner layout
+3. `src/components/Sidebar.tsx` - Convert to left navigation
+4. `src/components/KanbanBoard.tsx` - Add tabs, filter panel
+5. `src/components/Column.tsx` - Redesign as card section
+6. `src/components/TaskCard.tsx` - Match card style with badges
+7. `src/app/page.tsx` - New layout (sidebar left, content right)
 
 ## Todo Items
 
-- [ ] **1. Update Task interface** (`src/types/index.ts`)
-  - Add `taskId: string` (display ID like "TASK-001")
-  - Add `category?: string`
-  - Add `assignee?: string`
-  - Add `targetDate?: string` (ISO date string)
-  - Add `priority?: "low" | "medium" | "high"`
+- [ ] **1. Update layout structure** (`page.tsx`)
+  - Move sidebar to left side
+  - Restructure main content area
 
-- [ ] **2. Add translations** (`src/contexts/LanguageContext.tsx`)
-  - Add field labels: taskId, category, assignee, targetDate, priority
-  - Add priority values: low, medium, high
-  - Add placeholder texts
+- [ ] **2. Redesign theme** (`globals.css`)
+  - Light professional color palette
+  - Soft shadows, rounded corners
+  - Remove cosmic/neon effects
 
-- [ ] **3. Update useTasks hook** (`src/hooks/useTasks.ts`)
-  - Generate sequential taskId (TASK-001, TASK-002, etc.)
-  - Pass through new optional fields in addTask
+- [ ] **3. Redesign Header** (`Header.tsx`)
+  - Add search bar
+  - Simplify to icons + avatar
+  - Clean, minimal style
 
-- [ ] **4. Update TaskCard edit form** (`src/components/TaskCard.tsx`)
-  - Add input fields for category, assignee, targetDate
-  - Add priority select dropdown
-  - Display Task ID (read-only)
+- [ ] **4. Redesign Sidebar** (`Sidebar.tsx`)
+  - Vertical icon + label navigation
+  - Active state highlighting
+  - Collapsible on mobile
 
-- [ ] **5. Update TaskCard display view** (`src/components/TaskCard.tsx`)
-  - Show Task ID badge
-  - Show category tag if set
-  - Show assignee if set
-  - Show target date if set
-  - Show priority indicator
+- [ ] **5. Add tabs to KanbanBoard** (`KanbanBoard.tsx`)
+  - Tab navigation (All Tasks, My Tasks, etc.)
+  - Filter panel on left side
 
-## Design Approach
-- Keep changes minimal and focused
-- All new fields are optional except taskId (auto-generated)
-- Use existing styling patterns
-- Maintain mobile responsiveness
+- [ ] **6. Redesign TaskCard** (`TaskCard.tsx`)
+  - White card with shadow
+  - Colored category badges
+  - Clean typography
+
+- [ ] **7. Update Column styling** (`Column.tsx`)
+  - Match new card grid style
 
 ---
 
 ## Review
-
-### Summary of Changes
-
-**Files Modified (4):**
-
-1. **`src/types/index.ts`**
-   - Added `Priority` type ("low" | "medium" | "high")
-   - Added new fields to Task interface: `taskId`, `category?`, `assignee?`, `targetDate?`, `priority?`
-
-2. **`src/contexts/LanguageContext.tsx`**
-   - Added 9 new translation keys (EN + AR) for field labels and priority values
-
-3. **`src/hooks/useTasks.ts`**
-   - Added task counter in localStorage for sequential ID generation
-   - `addTask` now auto-generates taskId (TASK-001, TASK-002, etc.)
-
-4. **`src/components/TaskCard.tsx`**
-   - Added state for new editable fields
-   - Added 2x2 grid of input fields in edit form (category, assignee, date, priority)
-   - Added badge display for task details (color-coded by type)
-   - Task ID shown as cyan badge in both edit and display views
-
-### Design Decisions
-- All new fields optional except `taskId` (auto-generated)
-- Sequential counter stored in localStorage (`vibepm-task-counter`)
-- Color-coded priority badges: High=magenta, Medium=orange, Low=gray
-- Compact 2-column grid layout for form fields
-- Existing tasks without `taskId` handled gracefully
-
-### Status
-✅ Complete - All todo items implemented
+_To be completed after implementation_

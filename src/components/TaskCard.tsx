@@ -3,7 +3,7 @@
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { Task, Priority } from "@/types";
-import { Trash2, GripVertical, ChevronRight, Calendar, User, Tag, Flag } from "lucide-react";
+import { Trash2, GripVertical, Calendar, User, Tag, Flag } from "lucide-react";
 import { useState } from "react";
 import { useLanguage } from "@/contexts/LanguageContext";
 
@@ -12,6 +12,14 @@ interface TaskCardProps {
   onUpdate: (id: string, updates: Partial<Task>) => void;
   onDelete: (id: string) => void;
 }
+
+const categoryColors: Record<string, { bg: string; text: string }> = {
+  default: { bg: "bg-[var(--category-blue)]/10", text: "text-[var(--category-blue)]" },
+  design: { bg: "bg-[var(--category-purple)]/10", text: "text-[var(--category-purple)]" },
+  development: { bg: "bg-[var(--category-green)]/10", text: "text-[var(--category-green)]" },
+  marketing: { bg: "bg-[var(--category-orange)]/10", text: "text-[var(--category-orange)]" },
+  hr: { bg: "bg-[var(--category-pink)]/10", text: "text-[var(--category-pink)]" },
+};
 
 export function TaskCard({ task, onUpdate, onDelete }: TaskCardProps) {
   const [isEditing, setIsEditing] = useState(false);
@@ -67,29 +75,34 @@ export function TaskCard({ task, onUpdate, onDelete }: TaskCardProps) {
     }
   };
 
+  const resetAndClose = () => {
+    setEditTitle(task.title);
+    setEditDescription(task.description || "");
+    setEditCategory(task.category || "");
+    setEditAssignee(task.assignee || "");
+    setEditTargetDate(task.targetDate || "");
+    setEditPriority(task.priority || "");
+    setIsEditing(false);
+  };
+
+  const getCategoryColor = (cat: string) => {
+    const key = cat.toLowerCase();
+    return categoryColors[key] || categoryColors.default;
+  };
+
   if (isEditing) {
     return (
       <div
         ref={setNodeRef}
         style={style}
-        className="
-          bg-[var(--panel-dark)] rounded-lg p-3
-          border border-[var(--neon-cyan)]/40
-          shadow-[0_0_20px_rgba(0,245,255,0.15)]
-        "
+        className="bg-[var(--bg-secondary)] rounded-xl p-4 border-2 border-[var(--primary)] shadow-lg"
       >
         <input
           type="text"
           value={editTitle}
           onChange={(e) => setEditTitle(e.target.value)}
           onKeyDown={handleKeyDown}
-          className="
-            w-full bg-[var(--nebula-dark)] text-[var(--text-primary)] text-sm
-            px-3 py-2 rounded-lg mb-2
-            border border-[var(--border-dim)]
-            focus:border-[var(--neon-cyan)]
-            transition-all duration-200
-          "
+          className="w-full bg-[var(--bg-tertiary)] text-[var(--text-primary)] text-sm px-3 py-2 rounded-lg mb-3 border border-[var(--border-light)]"
           placeholder={t.missionTitle}
           autoFocus
         />
@@ -97,75 +110,45 @@ export function TaskCard({ task, onUpdate, onDelete }: TaskCardProps) {
           value={editDescription}
           onChange={(e) => setEditDescription(e.target.value)}
           onKeyDown={handleKeyDown}
-          className="
-            w-full bg-[var(--nebula-dark)] text-[var(--text-secondary)] text-sm
-            px-3 py-2 rounded-lg h-16
-            border border-[var(--border-dim)]
-            focus:border-[var(--neon-cyan)]
-            transition-all duration-200
-          "
+          className="w-full bg-[var(--bg-tertiary)] text-[var(--text-secondary)] text-sm px-3 py-2 rounded-lg h-16 mb-3 border border-[var(--border-light)]"
           placeholder={t.missionDetails}
         />
 
-        {/* Task ID (read-only) */}
+        {/* Task ID */}
         {task.taskId && (
-          <div className="flex items-center gap-2 mt-2 text-xs text-[var(--text-muted)]">
-            <span className="px-2 py-0.5 rounded bg-[var(--neon-cyan)]/10 text-[var(--neon-cyan)]" style={{ fontFamily: 'Orbitron, sans-serif' }}>
+          <div className="mb-3">
+            <span className="text-xs px-2 py-1 rounded-md bg-[var(--primary-light)] text-[var(--primary)] font-medium">
               {task.taskId}
             </span>
           </div>
         )}
 
-        {/* Detail Fields Grid */}
-        <div className="grid grid-cols-2 gap-2 mt-2">
+        {/* Fields Grid */}
+        <div className="grid grid-cols-2 gap-2 mb-3">
           <input
             type="text"
             value={editCategory}
             onChange={(e) => setEditCategory(e.target.value)}
-            className="
-              bg-[var(--nebula-dark)] text-[var(--text-secondary)] text-xs
-              px-2 py-1.5 rounded-lg
-              border border-[var(--border-dim)]
-              focus:border-[var(--neon-cyan)]
-              transition-all duration-200
-            "
+            className="bg-[var(--bg-tertiary)] text-[var(--text-secondary)] text-xs px-3 py-2 rounded-lg border border-[var(--border-light)]"
             placeholder={t.category}
           />
           <input
             type="text"
             value={editAssignee}
             onChange={(e) => setEditAssignee(e.target.value)}
-            className="
-              bg-[var(--nebula-dark)] text-[var(--text-secondary)] text-xs
-              px-2 py-1.5 rounded-lg
-              border border-[var(--border-dim)]
-              focus:border-[var(--neon-cyan)]
-              transition-all duration-200
-            "
+            className="bg-[var(--bg-tertiary)] text-[var(--text-secondary)] text-xs px-3 py-2 rounded-lg border border-[var(--border-light)]"
             placeholder={t.assignee}
           />
           <input
             type="date"
             value={editTargetDate}
             onChange={(e) => setEditTargetDate(e.target.value)}
-            className="
-              bg-[var(--nebula-dark)] text-[var(--text-secondary)] text-xs
-              px-2 py-1.5 rounded-lg
-              border border-[var(--border-dim)]
-              focus:border-[var(--neon-cyan)]
-              transition-all duration-200
-            "
+            className="bg-[var(--bg-tertiary)] text-[var(--text-secondary)] text-xs px-3 py-2 rounded-lg border border-[var(--border-light)]"
           />
           <select
             value={editPriority}
             onChange={(e) => setEditPriority(e.target.value as Priority | "")}
-            className="
-              bg-[var(--nebula-dark)] text-[var(--text-secondary)] text-xs
-              px-2 py-1.5 rounded-lg
-              border border-[var(--border-dim)]
-              focus:border-[var(--neon-cyan)]
-              transition-all duration-200
-            "
+            className="bg-[var(--bg-tertiary)] text-[var(--text-secondary)] text-xs px-3 py-2 rounded-lg border border-[var(--border-light)]"
           >
             <option value="">{t.priority}</option>
             <option value="low">{t.priorityLow}</option>
@@ -174,37 +157,16 @@ export function TaskCard({ task, onUpdate, onDelete }: TaskCardProps) {
           </select>
         </div>
 
-        <div className="flex justify-end gap-2 mt-3">
+        <div className="flex justify-end gap-2">
           <button
-            onClick={() => {
-              setEditTitle(task.title);
-              setEditDescription(task.description || "");
-              setEditCategory(task.category || "");
-              setEditAssignee(task.assignee || "");
-              setEditTargetDate(task.targetDate || "");
-              setEditPriority(task.priority || "");
-              setIsEditing(false);
-            }}
-            className="
-              text-xs text-[var(--text-muted)] hover:text-[var(--text-secondary)]
-              px-3 py-1.5 rounded-lg
-              border border-[var(--border-dim)] hover:border-[var(--text-muted)]
-              transition-all duration-200
-            "
-            style={{ fontFamily: 'Orbitron, sans-serif' }}
+            onClick={resetAndClose}
+            className="text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)] px-3 py-1.5 rounded-lg border border-[var(--border-light)] hover:bg-[var(--bg-hover)] transition-colors"
           >
             {t.cancel}
           </button>
           <button
             onClick={handleSave}
-            className="
-              text-xs text-[var(--void-black)]
-              px-3 py-1.5 rounded-lg
-              bg-gradient-to-r from-[var(--neon-cyan)] to-[var(--neon-purple)]
-              hover:shadow-[0_0_15px_rgba(0,245,255,0.4)]
-              transition-all duration-200
-            "
-            style={{ fontFamily: 'Orbitron, sans-serif' }}
+            className="text-xs text-white px-3 py-1.5 rounded-lg bg-[var(--primary)] hover:bg-[var(--primary-hover)] transition-colors"
           >
             {t.save}
           </button>
@@ -218,135 +180,89 @@ export function TaskCard({ task, onUpdate, onDelete }: TaskCardProps) {
       ref={setNodeRef}
       style={style}
       className={`
-        group relative rounded-lg p-2.5 md:p-3 cursor-pointer
-        bg-gradient-to-br from-[var(--panel-dark)] to-[var(--nebula-dark)]
-        border border-[var(--border-dim)]
-        hover:border-[var(--border-glow)]
-        hover:shadow-[0_0_15px_rgba(0,245,255,0.1)]
-        transition-all duration-300 ease-out
-        ${isDragging ? "opacity-50 shadow-[0_0_30px_rgba(0,245,255,0.3)] scale-105" : ""}
+        group relative bg-[var(--bg-secondary)] rounded-xl p-4 cursor-pointer
+        border border-[var(--border-light)]
+        hover:border-[var(--border-medium)] hover:shadow-md
+        transition-all duration-200
+        ${isDragging ? "opacity-50 shadow-lg scale-105" : ""}
       `}
       onClick={() => setIsEditing(true)}
     >
-      {/* Hover glow effect */}
-      <div className="
-        absolute inset-0 rounded-lg opacity-0 group-hover:opacity-100
-        bg-gradient-to-r from-[var(--neon-cyan)]/5 to-[var(--neon-purple)]/5
-        transition-opacity duration-300
-        pointer-events-none
-      " />
+      {/* Drag Handle */}
+      <button
+        {...attributes}
+        {...listeners}
+        className="absolute top-3 end-3 p-1 text-[var(--text-muted)] hover:text-[var(--text-primary)] opacity-0 group-hover:opacity-100 transition-opacity cursor-grab active:cursor-grabbing"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <GripVertical size={16} />
+      </button>
 
-      {/* Left accent bar */}
-      <div className="
-        absolute start-0 top-2 bottom-2 w-[2px] rounded-full
-        bg-gradient-to-b from-[var(--neon-cyan)]/60 to-[var(--neon-purple)]/60
-        opacity-0 group-hover:opacity-100
-        transition-opacity duration-300
-      " />
-
-      <div className="flex items-start gap-2 relative">
-        {/* Drag Handle */}
-        <button
-          {...attributes}
-          {...listeners}
-          className="
-            mt-0.5 p-1 -ms-1
-            text-[var(--text-muted)] hover:text-[var(--neon-cyan)]
-            cursor-grab active:cursor-grabbing
-            opacity-0 group-hover:opacity-100
-            transition-all duration-200
-            hover:bg-[var(--neon-cyan)]/10 rounded
-          "
-          onClick={(e) => e.stopPropagation()}
-        >
-          <GripVertical size={14} />
-        </button>
-
-        {/* Content */}
-        <div className="flex-1 min-w-0">
-          {/* Title row with Task ID */}
-          <div className="flex items-center gap-2">
-            <ChevronRight
-              size={12}
-              className="text-[var(--neon-cyan)] opacity-0 group-hover:opacity-100 transition-opacity duration-200 rtl:rotate-180 flex-shrink-0"
-            />
-            {task.taskId && (
-              <span className="text-[10px] px-1.5 py-0.5 rounded bg-[var(--neon-cyan)]/10 text-[var(--neon-cyan)] flex-shrink-0" style={{ fontFamily: 'Orbitron, sans-serif' }}>
-                {task.taskId}
-              </span>
-            )}
-            <p className="text-sm text-[var(--text-primary)] break-words leading-relaxed">
-              {task.title}
-            </p>
-          </div>
-
-          {task.description && (
-            <p className="text-xs text-[var(--text-muted)] mt-1.5 line-clamp-2 break-words ps-5">
-              {task.description}
-            </p>
-          )}
-
-          {/* Task Details Badges */}
-          {(task.category || task.assignee || task.targetDate || task.priority) && (
-            <div className="flex flex-wrap items-center gap-1.5 mt-2 ps-5">
-              {task.priority && (
-                <span className={`
-                  text-[10px] px-1.5 py-0.5 rounded flex items-center gap-1
-                  ${task.priority === 'high' ? 'bg-[var(--neon-magenta)]/15 text-[var(--neon-magenta)]' :
-                    task.priority === 'medium' ? 'bg-[var(--status-todo)]/15 text-[var(--status-todo)]' :
-                    'bg-[var(--text-muted)]/15 text-[var(--text-muted)]'}
-                `}>
-                  <Flag size={10} />
-                  {task.priority === 'high' ? t.priorityHigh : task.priority === 'medium' ? t.priorityMedium : t.priorityLow}
-                </span>
-              )}
-              {task.category && (
-                <span className="text-[10px] px-1.5 py-0.5 rounded bg-[var(--neon-purple)]/15 text-[var(--neon-purple)] flex items-center gap-1">
-                  <Tag size={10} />
-                  {task.category}
-                </span>
-              )}
-              {task.assignee && (
-                <span className="text-[10px] px-1.5 py-0.5 rounded bg-[var(--neon-blue)]/15 text-[var(--neon-blue)] flex items-center gap-1">
-                  <User size={10} />
-                  {task.assignee}
-                </span>
-              )}
-              {task.targetDate && (
-                <span className="text-[10px] px-1.5 py-0.5 rounded bg-[var(--status-progress)]/15 text-[var(--status-progress)] flex items-center gap-1">
-                  <Calendar size={10} />
-                  {task.targetDate}
-                </span>
-              )}
-            </div>
-          )}
-        </div>
-
-        {/* Delete Button */}
-        <button
-          onClick={(e) => {
-            e.stopPropagation();
-            onDelete(task.id);
-          }}
-          className="
-            p-1.5 rounded-lg
-            text-[var(--text-muted)]
-            hover:text-[var(--neon-magenta)] hover:bg-[var(--neon-magenta)]/10
-            opacity-0 group-hover:opacity-100
-            transition-all duration-200
-          "
-        >
-          <Trash2 size={14} />
-        </button>
+      {/* Badges Row */}
+      <div className="flex flex-wrap items-center gap-2 mb-2">
+        {task.taskId && (
+          <span className="text-[10px] px-2 py-0.5 rounded-md bg-[var(--primary-light)] text-[var(--primary)] font-medium">
+            {task.taskId}
+          </span>
+        )}
+        {task.category && (
+          <span className={`text-[10px] px-2 py-0.5 rounded-md font-medium ${getCategoryColor(task.category).bg} ${getCategoryColor(task.category).text}`}>
+            {task.category}
+          </span>
+        )}
       </div>
 
-      {/* Bottom timestamp accent */}
-      <div className="
-        absolute bottom-0 left-3 right-3 h-[1px]
-        bg-gradient-to-r from-transparent via-[var(--border-dim)] to-transparent
-        opacity-0 group-hover:opacity-100
-        transition-opacity duration-300
-      " />
+      {/* Title */}
+      <h4 className="text-sm font-medium text-[var(--text-primary)] mb-1 pe-6">
+        {task.title}
+      </h4>
+
+      {/* Description */}
+      {task.description && (
+        <p className="text-xs text-[var(--text-muted)] line-clamp-2 mb-3">
+          {task.description}
+        </p>
+      )}
+
+      {/* Meta Row */}
+      {(task.assignee || task.targetDate || task.priority) && (
+        <div className="flex flex-wrap items-center gap-3 pt-2 border-t border-[var(--border-light)]">
+          {task.priority && (
+            <span className={`
+              flex items-center gap-1 text-[10px] font-medium
+              ${task.priority === 'high' ? 'text-[var(--priority-high)]' :
+                task.priority === 'medium' ? 'text-[var(--priority-medium)]' :
+                'text-[var(--priority-low)]'}
+            `}>
+              <Flag size={10} />
+              {task.priority === 'high' ? t.priorityHigh : task.priority === 'medium' ? t.priorityMedium : t.priorityLow}
+            </span>
+          )}
+          {task.assignee && (
+            <span className="flex items-center gap-1 text-[10px] text-[var(--text-muted)]">
+              <User size={10} />
+              {task.assignee}
+            </span>
+          )}
+          {task.targetDate && (
+            <span className="flex items-center gap-1 text-[10px] text-[var(--text-muted)]">
+              <Calendar size={10} />
+              {task.targetDate}
+            </span>
+          )}
+        </div>
+      )}
+
+      {/* Delete Button */}
+      <button
+        onClick={(e) => {
+          e.stopPropagation();
+          onDelete(task.id);
+        }}
+        className="absolute bottom-3 end-3 p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--priority-high)] hover:bg-[var(--priority-high)]/10 opacity-0 group-hover:opacity-100 transition-all"
+      >
+        <Trash2 size={14} />
+      </button>
     </div>
   );
 }

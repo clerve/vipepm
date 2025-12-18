@@ -1,8 +1,9 @@
 "use client";
 
-import { Activity, Zap, Moon, Sun, Languages, Menu } from "lucide-react";
+import { Search, Moon, Sun, Languages, Bell, HelpCircle, ChevronLeft } from "lucide-react";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { useState } from "react";
 
 interface HeaderProps {
   onMenuClick?: () => void;
@@ -12,166 +13,73 @@ interface HeaderProps {
 export function Header({ onMenuClick, showMenuButton = false }: HeaderProps) {
   const { theme, toggleTheme } = useTheme();
   const { language, toggleLanguage, t } = useLanguage();
+  const [searchQuery, setSearchQuery] = useState("");
 
   return (
-    <header className="relative h-14 md:h-16 border-b border-[var(--border-dim)] flex items-center justify-between px-4 md:px-8 bg-[var(--panel-dark)]/80 backdrop-blur-md transition-colors duration-300">
-      {/* Decorative top line with gradient */}
-      <div className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-[var(--neon-cyan)] to-transparent opacity-50" />
+    <header className="h-14 md:h-16 border-b border-[var(--border-light)] flex items-center justify-between px-4 md:px-6 bg-[var(--bg-secondary)]">
+      {/* Left Section - Back button & Title */}
+      <div className="flex items-center gap-3">
+        <button
+          onClick={onMenuClick}
+          className="md:hidden p-2 -ms-2 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] transition-colors"
+        >
+          <ChevronLeft size={20} />
+        </button>
 
-      {/* Logo Section */}
-      <div className="flex items-center gap-2 md:gap-4">
-        {/* Mobile Menu Button */}
-        {showMenuButton && (
-          <button
-            onClick={onMenuClick}
-            className="
-              md:hidden p-2 -ms-2 rounded-lg
-              text-[var(--text-muted)] hover:text-[var(--neon-cyan)]
-              hover:bg-[var(--neon-cyan)]/10
-              transition-colors duration-200
-            "
-            aria-label="Toggle sidebar"
-          >
-            <Menu size={20} />
-          </button>
-        )}
+        <h1 className="text-lg font-semibold text-[var(--text-primary)]">
+          {t.commandCenter}
+        </h1>
+      </div>
 
-        {/* Animated Logo Icon */}
-        <div className="relative">
-          <div className="w-8 h-8 md:w-9 md:h-9 rounded-lg bg-gradient-to-br from-[var(--neon-cyan)] to-[var(--neon-purple)] flex items-center justify-center shadow-[0_0_20px_rgba(0,245,255,0.3)] transition-shadow duration-300">
-            <Zap size={16} className="text-[var(--void-black)] md:hidden" strokeWidth={2.5} />
-            <Zap size={18} className="text-[var(--void-black)] hidden md:block" strokeWidth={2.5} />
-          </div>
-          {/* Pulse ring effect - hidden on mobile for performance */}
-          <div className="absolute inset-0 rounded-lg bg-[var(--neon-cyan)] opacity-30 animate-ping hidden md:block" style={{ animationDuration: '3s' }} />
-        </div>
-
-        {/* Logo Text */}
-        <div className="flex flex-col">
-          <h1 className="text-base md:text-lg font-semibold tracking-[0.15em] md:tracking-[0.2em] text-[var(--text-primary)] uppercase transition-colors duration-300" style={{ fontFamily: 'Orbitron, sans-serif' }}>
-            VibePM
-          </h1>
-          <span className="hidden sm:block text-[10px] text-[var(--text-muted)] tracking-widest uppercase transition-colors duration-300">
-            {t.commandCenter}
-          </span>
+      {/* Center - Search Bar */}
+      <div className="hidden md:flex flex-1 max-w-md mx-8">
+        <div className="relative w-full">
+          <Search size={18} className="absolute start-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" />
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Search..."
+            className="w-full h-10 ps-10 pe-4 rounded-lg bg-[var(--bg-tertiary)] border border-[var(--border-light)] text-[var(--text-primary)] text-sm placeholder:text-[var(--text-muted)] focus:bg-[var(--bg-secondary)]"
+          />
         </div>
       </div>
 
-      {/* Right Section */}
-      <div className="flex items-center gap-2 md:gap-4">
+      {/* Right Section - Actions */}
+      <div className="flex items-center gap-1 md:gap-2">
         {/* Language Toggle */}
         <button
           onClick={toggleLanguage}
-          className="
-            relative flex items-center gap-1.5 md:gap-2 px-2 md:px-3 py-1.5 md:py-2 rounded-xl
-            bg-gradient-to-br from-[var(--panel-dark)] to-[var(--nebula-dark)]
-            border border-[var(--border-dim)]
-            hover:border-[var(--border-glow)]
-            transition-all duration-300
-            hover:shadow-[var(--glow-subtle)]
-            group
-          "
-          aria-label={`Switch to ${language === 'en' ? 'Arabic' : 'English'}`}
+          className="p-2 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] transition-colors"
+          title={language === 'en' ? 'العربية' : 'English'}
         >
-          <Languages size={14} className="text-[var(--neon-purple)] md:w-4 md:h-4" />
-          <span
-            className="text-[10px] md:text-xs font-medium text-[var(--text-secondary)] uppercase tracking-wider"
-            style={{ fontFamily: 'Orbitron, sans-serif' }}
-          >
-            {language === 'en' ? 'عربي' : 'EN'}
-          </span>
-
-          {/* Hover glow effect */}
-          <div className="
-            absolute inset-0 rounded-xl opacity-0 group-hover:opacity-100
-            bg-gradient-to-br from-[var(--neon-purple)]/10 to-[var(--neon-magenta)]/10
-            transition-opacity duration-300
-            pointer-events-none
-          " />
+          <Languages size={20} />
         </button>
 
         {/* Theme Toggle */}
         <button
           onClick={toggleTheme}
-          className="
-            relative p-2 md:p-2.5 rounded-xl
-            bg-gradient-to-br from-[var(--panel-dark)] to-[var(--nebula-dark)]
-            border border-[var(--border-dim)]
-            hover:border-[var(--border-glow)]
-            transition-all duration-300
-            hover:shadow-[var(--glow-subtle)]
-            group
-          "
-          aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
+          className="p-2 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] transition-colors"
+          title={theme === 'dark' ? 'Light mode' : 'Dark mode'}
         >
-          {/* Rotating icon container */}
-          <div className="relative w-4 h-4 md:w-5 md:h-5">
-            {/* Sun icon */}
-            <Sun
-              size={16}
-              className={`
-                absolute inset-0 md:w-5 md:h-5
-                text-[var(--status-todo)]
-                transition-all duration-500
-                ${theme === 'light'
-                  ? 'opacity-100 rotate-0 scale-100'
-                  : 'opacity-0 rotate-90 scale-50'
-                }
-              `}
-            />
-            {/* Moon icon */}
-            <Moon
-              size={16}
-              className={`
-                absolute inset-0 md:w-5 md:h-5
-                text-[var(--neon-cyan)]
-                transition-all duration-500
-                ${theme === 'dark'
-                  ? 'opacity-100 rotate-0 scale-100'
-                  : 'opacity-0 -rotate-90 scale-50'
-                }
-              `}
-            />
-          </div>
-
-          {/* Hover glow effect */}
-          <div className="
-            absolute inset-0 rounded-xl opacity-0 group-hover:opacity-100
-            bg-gradient-to-br from-[var(--neon-cyan)]/10 to-[var(--neon-purple)]/10
-            transition-opacity duration-300
-            pointer-events-none
-          " />
+          {theme === 'dark' ? <Sun size={20} /> : <Moon size={20} />}
         </button>
 
-        {/* Divider - hidden on mobile */}
-        <div className="hidden md:block w-px h-8 bg-[var(--border-dim)]" />
+        {/* Notifications */}
+        <button className="hidden md:flex p-2 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] transition-colors">
+          <Bell size={20} />
+        </button>
 
-        {/* Status Indicators - hidden on small screens */}
-        <div className="hidden md:flex items-center gap-4">
-          {/* Connection Status */}
-          <div className="flex items-center gap-2 text-xs text-[var(--text-secondary)]">
-            <div className="relative flex items-center justify-center">
-              <span className="w-2 h-2 rounded-full bg-[var(--status-complete)] shadow-[0_0_8px_var(--status-complete)]" />
-              <span className="absolute w-2 h-2 rounded-full bg-[var(--status-complete)] animate-ping opacity-50" />
-            </div>
-            <span className="uppercase tracking-wider transition-colors duration-300 hidden lg:inline" style={{ fontFamily: 'Orbitron, sans-serif', fontSize: '10px' }}>
-              {t.systemsOnline}
-            </span>
-          </div>
+        {/* Help */}
+        <button className="hidden md:flex p-2 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] transition-colors">
+          <HelpCircle size={20} />
+        </button>
 
-          {/* Activity Indicator */}
-          <div className="flex items-center gap-2 px-3 py-1.5 rounded-full border border-[var(--border-dim)] bg-[var(--nebula-dark)]/50 transition-colors duration-300">
-            <Activity size={14} className="text-[var(--neon-cyan)]" />
-            <span className="text-[10px] text-[var(--text-secondary)] uppercase tracking-wider transition-colors duration-300 hidden lg:inline" style={{ fontFamily: 'Orbitron, sans-serif' }}>
-              {t.active}
-            </span>
-          </div>
-        </div>
+        {/* User Avatar */}
+        <button className="ms-2 w-8 h-8 rounded-full bg-[var(--primary)] text-[var(--text-inverse)] flex items-center justify-center text-sm font-medium">
+          U
+        </button>
       </div>
-
-      {/* Decorative corner accents */}
-      <div className="absolute bottom-0 start-0 w-16 h-[1px] bg-gradient-to-r from-[var(--neon-cyan)]/50 to-transparent rtl:bg-gradient-to-l" />
-      <div className="absolute bottom-0 end-0 w-16 h-[1px] bg-gradient-to-l from-[var(--neon-magenta)]/50 to-transparent rtl:bg-gradient-to-r" />
     </header>
   );
 }

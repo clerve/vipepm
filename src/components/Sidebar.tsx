@@ -1,9 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { TodoList } from "./TodoList";
-import { Notes } from "./Notes";
-import { ListTodo, FileText, ChevronDown, PanelRightClose, PanelRight, X } from "lucide-react";
+import { Home, CheckSquare, Users, TrendingUp, FileText, BarChart3, MoreHorizontal, HelpCircle, X } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 
 interface SidebarProps {
@@ -11,65 +9,43 @@ interface SidebarProps {
   onClose?: () => void;
 }
 
+interface NavItem {
+  icon: typeof Home;
+  label: string;
+  href: string;
+  active?: boolean;
+}
+
 export function Sidebar({ isOpen = false, onClose }: SidebarProps) {
-  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
-  const [isTasksCollapsed, setIsTasksCollapsed] = useState(false);
-  const [isNotesCollapsed, setIsNotesCollapsed] = useState(false);
-  const { t, direction } = useLanguage();
+  const { t } = useLanguage();
+  const [activeItem, setActiveItem] = useState("tasks");
 
-  // Persist collapsed states
-  useEffect(() => {
-    const sidebarStored = localStorage.getItem("vibepm-sidebar-collapsed");
-    const tasksStored = localStorage.getItem("vibepm-tasks-collapsed");
-    const notesStored = localStorage.getItem("vibepm-notes-collapsed");
-    if (sidebarStored) setIsSidebarCollapsed(sidebarStored === "true");
-    if (tasksStored) setIsTasksCollapsed(tasksStored === "true");
-    if (notesStored) setIsNotesCollapsed(notesStored === "true");
-  }, []);
+  const navItems: NavItem[] = [
+    { icon: Home, label: "Home", href: "home" },
+    { icon: CheckSquare, label: "Tasks", href: "tasks", active: true },
+    { icon: Users, label: "My Team", href: "team" },
+    { icon: TrendingUp, label: "Progress", href: "progress" },
+    { icon: FileText, label: "Notes", href: "notes" },
+    { icon: BarChart3, label: "Insights", href: "insights" },
+  ];
 
-  const toggleSidebarCollapsed = () => {
-    const newValue = !isSidebarCollapsed;
-    setIsSidebarCollapsed(newValue);
-    localStorage.setItem("vibepm-sidebar-collapsed", String(newValue));
-  };
-
-  const toggleTasksCollapsed = () => {
-    const newValue = !isTasksCollapsed;
-    setIsTasksCollapsed(newValue);
-    localStorage.setItem("vibepm-tasks-collapsed", String(newValue));
-  };
-
-  const toggleNotesCollapsed = () => {
-    const newValue = !isNotesCollapsed;
-    setIsNotesCollapsed(newValue);
-    localStorage.setItem("vibepm-notes-collapsed", String(newValue));
-  };
-
-  // Use RTL-aware panel icons
-  const CollapsedIcon = direction === 'rtl' ? PanelRight : PanelRightClose;
-  const ExpandedIcon = direction === 'rtl' ? PanelRightClose : PanelRight;
-
-  // Close sidebar on escape key
+  // Close on escape
   useEffect(() => {
     const handleEscape = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && isOpen && onClose) {
-        onClose();
-      }
+      if (e.key === 'Escape' && isOpen && onClose) onClose();
     };
     document.addEventListener('keydown', handleEscape);
     return () => document.removeEventListener('keydown', handleEscape);
   }, [isOpen, onClose]);
 
-  // Prevent body scroll when mobile sidebar is open
+  // Prevent body scroll when open on mobile
   useEffect(() => {
     if (isOpen) {
       document.body.style.overflow = 'hidden';
     } else {
       document.body.style.overflow = '';
     }
-    return () => {
-      document.body.style.overflow = '';
-    };
+    return () => { document.body.style.overflow = ''; };
   }, [isOpen]);
 
   return (
@@ -78,203 +54,75 @@ export function Sidebar({ isOpen = false, onClose }: SidebarProps) {
       <div
         className={`mobile-overlay md:hidden ${isOpen ? 'active' : ''}`}
         onClick={onClose}
-        aria-hidden="true"
       />
 
       <aside className={`
         flex flex-col
-        bg-gradient-to-b from-[var(--panel-dark)]/90 to-[var(--nebula-dark)]/80
-        border-s border-[var(--border-dim)]
-        backdrop-blur-sm
+        bg-[var(--sidebar-bg)]
+        border-e border-[var(--sidebar-border)]
         transition-all duration-300 ease-in-out
 
         /* Mobile: fixed drawer */
         fixed md:relative
-        inset-y-0 end-0
+        inset-y-0 start-0
         z-50 md:z-auto
-        w-[85vw] sm:w-80
-        ${isOpen ? 'translate-x-0 rtl:-translate-x-0' : 'translate-x-full rtl:-translate-x-full'} md:translate-x-0 md:rtl:translate-x-0
-
-        /* Desktop: collapsible sidebar */
-        ${isSidebarCollapsed ? "md:w-12" : "md:w-80"}
+        w-64 md:w-20
+        ${isOpen ? 'translate-x-0' : '-translate-x-full rtl:translate-x-full'} md:translate-x-0
       `}>
-      {/* Sidebar Toggle Button */}
-      <div className="h-12 flex items-center justify-between border-b border-[var(--border-dim)]">
-        {/* Mobile close button */}
-        <button
-          onClick={onClose}
-          className="
-            md:hidden p-3
-            text-[var(--text-muted)] hover:text-[var(--neon-cyan)]
-            hover:bg-[var(--panel-hover)]/30
-            transition-colors duration-200
-          "
-          aria-label="Close sidebar"
-        >
-          <X size={18} />
-        </button>
+        {/* Logo */}
+        <div className="h-16 flex items-center justify-center border-b border-[var(--sidebar-border)] px-4">
+          <div className="w-10 h-10 rounded-xl bg-[var(--primary)] flex items-center justify-center">
+            <span className="text-white font-bold text-lg">V</span>
+          </div>
+          <span className="md:hidden ms-3 font-semibold text-[var(--text-primary)]">VibePM</span>
 
-        {/* Mobile title */}
-        <span
-          className="md:hidden text-xs font-medium uppercase tracking-wider text-[var(--text-secondary)]"
-          style={{ fontFamily: 'Orbitron, sans-serif' }}
-        >
-          {t.quickTasks}
-        </span>
-
-        {/* Desktop collapse toggle */}
-        <button
-          onClick={toggleSidebarCollapsed}
-          className="
-            hidden md:flex flex-1 h-full items-center justify-center
-            hover:bg-[var(--panel-hover)]/30
-            transition-colors duration-200
-          "
-          aria-label={isSidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
-        >
-          {isSidebarCollapsed ? (
-            <ExpandedIcon size={18} className="text-[var(--neon-cyan)]" />
-          ) : (
-            <CollapsedIcon size={18} className="text-[var(--text-muted)] hover:text-[var(--neon-cyan)] transition-colors" />
-          )}
-        </button>
-
-        {/* Mobile spacer */}
-        <div className="md:hidden w-12" />
-      </div>
-
-      {/* Sidebar Content - Hidden when collapsed on desktop only */}
-      <div className={`
-        flex-1 flex flex-col overflow-hidden
-        transition-opacity duration-300
-        ${isSidebarCollapsed ? "md:opacity-0 md:pointer-events-none" : "opacity-100"}
-      `}>
-        {/* Quick Tasks Section */}
-        <div className={`
-          flex flex-col border-b border-[var(--border-dim)] overflow-hidden
-          transition-all duration-300 ease-in-out
-          ${isTasksCollapsed ? "flex-none" : "flex-1"}
-        `}>
-          {/* Section Header - Clickable */}
+          {/* Mobile close button */}
           <button
-            onClick={toggleTasksCollapsed}
-            className="
-              relative w-full px-4 py-3 border-b border-[var(--border-dim)]/50
-              hover:bg-[var(--panel-hover)]/30
-              transition-colors duration-200
-              text-start
-            "
+            onClick={onClose}
+            className="md:hidden ms-auto p-2 rounded-lg text-[var(--text-muted)] hover:bg-[var(--sidebar-hover)]"
           >
-            {/* Top accent */}
-            <div className="absolute top-0 left-4 right-4 h-[1px] bg-gradient-to-r from-transparent via-[var(--neon-magenta)]/30 to-transparent" />
-
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <div className="p-1.5 rounded-lg bg-[var(--neon-magenta)]/10">
-                  <ListTodo size={14} className="text-[var(--neon-magenta)]" />
-                </div>
-                <h3
-                  className="text-xs font-medium uppercase tracking-wider text-[var(--text-secondary)]"
-                  style={{ fontFamily: 'Orbitron, sans-serif' }}
-                >
-                  {t.quickTasks}
-                </h3>
-              </div>
-
-              {/* Collapse indicator */}
-              <ChevronDown
-                size={16}
-                className={`
-                  text-[var(--text-muted)]
-                  transition-transform duration-300
-                  ${isTasksCollapsed ? "ltr:-rotate-90 rtl:rotate-90" : "rotate-0"}
-                `}
-              />
-            </div>
+            <X size={20} />
           </button>
-
-          {/* Collapsible content */}
-          <div className={`
-            overflow-hidden transition-all duration-300 ease-in-out
-            ${isTasksCollapsed ? "max-h-0 opacity-0" : "max-h-[500px] opacity-100 flex-1"}
-          `}>
-            <div className="p-4 h-full overflow-hidden">
-              <TodoList />
-            </div>
-          </div>
         </div>
 
-        {/* Notes Section */}
-        <div className={`
-          flex flex-col overflow-hidden
-          transition-all duration-300 ease-in-out
-          ${isNotesCollapsed ? "flex-none" : "flex-1"}
-        `}>
-          {/* Section Header - Clickable */}
-          <button
-            onClick={toggleNotesCollapsed}
-            className="
-              relative w-full px-4 py-3 border-b border-[var(--border-dim)]/50
-              hover:bg-[var(--panel-hover)]/30
-              transition-colors duration-200
-              text-start
-            "
-          >
-            {/* Top accent */}
-            <div className="absolute top-0 left-4 right-4 h-[1px] bg-gradient-to-r from-transparent via-[var(--neon-purple)]/30 to-transparent" />
+        {/* Navigation */}
+        <nav className="flex-1 py-4 px-2 space-y-1 overflow-y-auto">
+          {navItems.map((item) => {
+            const Icon = item.icon;
+            const isActive = activeItem === item.href;
 
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <div className="p-1.5 rounded-lg bg-[var(--neon-purple)]/10">
-                  <FileText size={14} className="text-[var(--neon-purple)]" />
-                </div>
-                <h3
-                  className="text-xs font-medium uppercase tracking-wider text-[var(--text-secondary)]"
-                  style={{ fontFamily: 'Orbitron, sans-serif' }}
-                >
-                  {t.missionNotes}
-                </h3>
-              </div>
-
-              {/* Collapse indicator */}
-              <ChevronDown
-                size={16}
+            return (
+              <button
+                key={item.href}
+                onClick={() => setActiveItem(item.href)}
                 className={`
-                  text-[var(--text-muted)]
-                  transition-transform duration-300
-                  ${isNotesCollapsed ? "ltr:-rotate-90 rtl:rotate-90" : "rotate-0"}
+                  w-full flex items-center gap-3 px-3 py-2.5 rounded-lg
+                  transition-colors duration-200
+                  ${isActive
+                    ? 'bg-[var(--primary-light)] text-[var(--primary)]'
+                    : 'text-[var(--sidebar-icon)] hover:bg-[var(--sidebar-hover)] hover:text-[var(--text-primary)]'
+                  }
                 `}
-              />
-            </div>
+              >
+                <Icon size={20} className="flex-shrink-0" />
+                <span className="md:hidden text-sm font-medium">{item.label}</span>
+              </button>
+            );
+          })}
+        </nav>
+
+        {/* Bottom Actions */}
+        <div className="py-4 px-2 border-t border-[var(--sidebar-border)] space-y-1">
+          <button className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-[var(--sidebar-icon)] hover:bg-[var(--sidebar-hover)] hover:text-[var(--text-primary)] transition-colors">
+            <MoreHorizontal size={20} className="flex-shrink-0" />
+            <span className="md:hidden text-sm font-medium">More</span>
           </button>
-
-          {/* Collapsible content */}
-          <div className={`
-            overflow-hidden transition-all duration-300 ease-in-out
-            ${isNotesCollapsed ? "max-h-0 opacity-0" : "max-h-[500px] opacity-100 flex-1"}
-          `}>
-            <div className="p-4 h-full overflow-hidden">
-              <Notes />
-            </div>
-          </div>
+          <button className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-[var(--sidebar-icon)] hover:bg-[var(--sidebar-hover)] hover:text-[var(--text-primary)] transition-colors">
+            <HelpCircle size={20} className="flex-shrink-0" />
+            <span className="md:hidden text-sm font-medium">Help</span>
+          </button>
         </div>
-      </div>
-
-      {/* Collapsed state icons - desktop only */}
-      {isSidebarCollapsed && (
-        <div className="hidden md:flex flex-1 flex-col items-center pt-4 gap-4">
-          <div className="p-2 rounded-lg bg-[var(--neon-magenta)]/10">
-            <ListTodo size={16} className="text-[var(--neon-magenta)]" />
-          </div>
-          <div className="p-2 rounded-lg bg-[var(--neon-purple)]/10">
-            <FileText size={16} className="text-[var(--neon-purple)]" />
-          </div>
-        </div>
-      )}
-
-      {/* Bottom decorative accent */}
-      <div className="h-[2px] bg-gradient-to-r from-[var(--neon-cyan)]/20 via-[var(--neon-purple)]/40 to-[var(--neon-magenta)]/20" />
-    </aside>
+      </aside>
     </>
   );
 }
